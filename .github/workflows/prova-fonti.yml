@@ -1,0 +1,19 @@
+# Prova temporanea: le fonti bloccate da Cloudflare rispondono da GitHub?
+name: Prova fonti
+on:
+  push:
+    branches: [prova-fonti-github]
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          while IFS=$'\t' read -r id url; do
+            code=$(curl -s -L -m 25 -A "$UA" -H "Accept-Language: it-IT,it;q=0.9" -H "Accept: text/html,application/xml;q=0.9,*/*;q=0.8" -o out.html -w "%{http_code}" "$url")
+            size=$(wc -c < out.html); items=$(grep -o "<item>" out.html | wc -l)
+            blocco=$(head -c 3000 out.html | grep -qiE "Access Denied|Attention Required|Just a moment|Incapsula" && echo BLOCCATO || echo "")
+            echo "$id | $code | ${size} byte | ${items} item $blocco"
+            sleep 1
+          done < urls.txt
