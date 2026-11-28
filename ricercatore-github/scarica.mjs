@@ -23,6 +23,7 @@ async function lettore(f) {
     if (r.status === 429) { await pausa(15000 * prova); continue; }
     if (!r.ok) throw new Error("lettore " + r.status);
     const t = await r.text();
+    if (t.length < 1000) throw new Error("lettore: risposta corta: " + t.slice(0, 150).replace(/\s+/g, " "));
     if (/Attention Required|Access Denied|cf-error/i.test(t.slice(0, 3000))) throw new Error("bloccata anche dal lettore");
     return t;
   }
@@ -33,7 +34,7 @@ const elenco = await (await fetch(WORKER + "/elenco-github")).json();
 const pagine = {}, mancanti = [];
 for (const f of elenco) {
   let t = null, motivo = "";
-  if (!f.lettore) { try { t = await diretta(f); } catch (e) { motivo = e.message; } }
+  if (!f.lettore) { try { t = await diretta(f); } catch (e) { motivo = e.message + (e.cause ? " (" + (e.cause.code || e.cause.message) + ")" : ""); } }
   if (t === null) {
     try { t = await lettore(f); } catch (e) { motivo += (motivo ? " / " : "") + e.message; }
     await pausa(4000);
