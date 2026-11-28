@@ -1,0 +1,20 @@
+# Ricercatore novità: scarica le pagine che bloccano Cloudflare (McDonald's, Google News, premi certi)
+# e le consegna al Worker novita-aziende-bot, che alle 8:00 (ora italiana) fa il giro e scrive su Telegram.
+name: Ricercatore - pagine bloccate
+on:
+  schedule:
+    - cron: "30 5 * * *"   # 6:30 in Italia d'inverno (7:30 d'estate); GitHub a volte parte con qualche minuto di ritardo
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  scarica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node ricercatore-github/scarica.mjs
